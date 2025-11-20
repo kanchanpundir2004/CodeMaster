@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Challenge Platform</title>
+    <script src="/_sdk/element_sdk.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8f9fa;
+            color: #1a1a1a;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.dark {
+            background: #1e1e1e;
+            color: #e4e4e4;
+        }
+
+        .container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            height: 60px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        body.dark .header {
+            background: #252526;
+            border-bottom-color: #3e3e42;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4C6EF5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            background: #f3f4f6;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        body.dark .theme-toggle {
+            background: #3e3e42;
+        }
+
+        .theme-toggle:hover {
+            background: #e5e7eb;
+        }
+
+        body.dark .theme-toggle:hover {
+            background: #4e4e52;
+        }
+
+        .user-profile {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4C6EF5, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left Panel */
+        .left-panel {
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        body.dark .left-panel {
+            background: #252526;
+            border-right-color: #3e3e42;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            background: #fafafa;
+            padding: 0 20px;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        body.dark .tabs {
+            background: #2d2d30;
+            border-bottom-color: #3e3e42;
+        }
+
+        .tab {
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        body.dark .tab {
+            color: #9ca3af;
+        }
+
+        .tab:hover {
+            color: #4C6EF5;
+        }
+
+        .tab.active {
+            color: #4C6EF5;
+            border-bottom-color: #4C6EF5;
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .problem-header {
+            margin-bottom: 24px;
+        }
+
+        .problem-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1a1a1a;
+        }
+
+        body.dark .problem-title {
+            color: #e4e4e4;
+        }
+
+        .problem-meta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .badge.easy {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        body.dark .badge.easy {
+            background: #14532d;
+            color: #86efac;
+        }
+
+        .badge.medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        body.dark .badge.medium {
+            background: #78350f;
+            color: #fcd34d;
+        }
+
+        .badge.hard {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        body.dark .badge.hard {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        body.dark .tag {
+            background: #3e3e42;
+            color: #9ca3af;
+        }
+
+        .problem-description {
+            line-height: 1.7;
+            color: #374151;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        body.dark .problem-description {
+            color: #d1d5db;
+        }
+
+        .example-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        body.dark .example-box {
+            background: #2d2d30;
+            border-color: #3e3e42;
+        }
+
+        .example-label {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body.dark .example-label {
+            color: #e4e4e4;
+        }
+
+        .example-content {
+            color: #4b5563;
+        }
+
+        body.dark .example-content {
+            color: #9ca3af;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            width: 55%;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            transition: background-color 0.3s;
+        }
+
+        body.dark .right-panel {
+            background: #1e1e1e;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #fafafa;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        body.dark .editor-header {
+            background: #2d2d30;
+            border-bottom-color: #3e3e42;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 4px;
+        }
+
+        .lang-tab {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+        }
+
+        body.dark .lang-tab {
+            color: #9ca3af;
+        }
+
+        .lang-tab:hover {
+            background: #f3f4f6;
+        }
+
+        body.dark .lang-tab:hover {
+            background: #3e3e42;
+        }
+
+        .lang-tab.active {
+            background: #4C6EF5;
+            color: white;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-run {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        body.dark .btn-run {
+            background: #3e3e42;
+            color: #e4e4e4;
+        }
+
+        .btn-run:hover {
+            background: #e5e7eb;
+        }
+
+        body.dark .btn-run:hover {
+            background: #4e4e52;
+        }
+
+        .btn-submit {
+            background: #22C55E;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #16a34a;
+        }
+
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .code-editor {
+            flex: 1;
+            background: #ffffff;
+            border: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            padding: 20px;
+            resize: none;
+            outline: none;
+            color: #1a1a1a;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.dark .code-editor {
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+
+        .output-section {
+            height: 40%;
+            border-top: 1px solid #e5e7eb;
+            background: #fafafa;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        body.dark .output-section {
+            background: #252526;
+            border-top-color: #3e3e42;
+        }
+
+        .output-header {
+            display: flex;
+            gap: 4px;
+            padding: 8px 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        body.dark .output-header {
+            border-bottom-color: #3e3e42;
+        }
+
+        .output-tab {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        body.dark .output-tab {
+            color: #9ca3af;
+        }
+
+        .output-tab:hover {
+            background: #f3f4f6;
+        }
+
+        body.dark .output-tab:hover {
+            background: #3e3e42;
+        }
+
+        .output-tab.active {
+            background: #e5e7eb;
+            color: #1f2937;
+        }
+
+        body.dark .output-tab.active {
+            background: #3e3e42;
+            color: #e4e4e4;
+        }
+
+        .output-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        .test-case {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        body.dark .test-case {
+            background: #2d2d30;
+            border-color: #3e3e42;
+        }
+
+        .test-case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .test-case-title {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        body.dark .test-case-title {
+            color: #e4e4e4;
+        }
+
+        .test-status {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .test-status.passed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        body.dark .test-status.passed {
+            background: #14532d;
+            color: #86efac;
+        }
+
+        .test-status.failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        body.dark .test-status.failed {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+
+        .test-detail {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        body.dark .test-detail {
+            color: #9ca3af;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        body.dark .progress-bar {
+            background: #3e3e42;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4C6EF5, #7c3aed);
+            transition: width 0.3s;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+
+        body.dark ::-webkit-scrollbar-thumb {
+            background: #4e4e52;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+
+        body.dark ::-webkit-scrollbar-thumb:hover {
+            background: #6e6e72;
+        }
+    </style>
+    <style>
+        @view-transition {
+            navigation: auto;
+        }
+    </style>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+    <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+</head>
+
+<body>
+    <div class="container"><!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M8 3L4 7l4 4M16 3l4 4-4 4M12 3v18" />
+                </svg><span id="platform-name">CodeMaster</span>
+            </div>
+            <div class="header-actions"><button class="theme-toggle" id="theme-toggle">
+                    <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="23" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                        <line x1="1" y1="12" x2="3" y2="12" />
+                        <line x1="21" y1="12" x2="23" y2="12" />
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                    </svg></button>
+                <div class="user-profile">
+                    JD
+                </div>
+            </div>
+        </header><!-- Main Content -->
+        <div class="main-content"><!-- Left Panel -->
+            <div class="left-panel">
+                <div class="tabs">
+                    <div class="tab active" data-tab="description">
+                        Description
+                    </div>
+                    <div class="tab" data-tab="editorial">
+                        Editorial
+                    </div>
+                    <div class="tab" data-tab="solutions">
+                        Solutions
+                    </div>
+                    <div class="tab" data-tab="submissions">
+                        Submissions
+                    </div>
+                    <div class="tab" data-tab="chatai">
+                        ChatAI
+                    </div>
+                </div>
+                <div class="tab-content" id="tab-content">
+                    <div class="problem-header">
+                        <h1 class="problem-title" id="problem-title">Two Sum</h1>
+                        <div class="problem-meta"><span class="badge easy">Easy</span> <span class="tag">Array</span>
+                            <span class="tag">Hash Table</span>
+                        </div>
+                    </div>
+                    <div class="problem-description" id="problem-description">
+                        Given an array of integers nums and an integer target, return indices of the two numbers such
+                        that they add up to target. <br><br>
+                        You may assume that each input would have exactly one solution, and you may not use the same
+                        element twice. <br><br>
+                        You can return the answer in any order.
+                    </div>
+                    <div class="example-box">
+                        <div class="example-label">
+                            Example 1:
+                        </div>
+                        <div class="example-content"><strong>Input:</strong> nums = [2,7,11,15], target =
+                            9<br><strong>Output:</strong> [0,1]<br><strong>Explanation:</strong> Because nums[0] +
+                            nums[1] == 9, we return [0, 1].
+                        </div>
+                    </div>
+                    <div class="example-box">
+                        <div class="example-label">
+                            Example 2:
+                        </div>
+                        <div class="example-content"><strong>Input:</strong> nums = [3,2,4], target =
+                            6<br><strong>Output:</strong> [1,2]
+                        </div>
+                    </div>
+                    <div class="example-box">
+                        <div class="example-label">
+                            Constraints:
+                        </div>
+                        <div class="example-content">
+                            • 2 ≤ nums.length ≤ 10⁴<br>
+                            • -10⁹ ≤ nums[i] ≤ 10⁹<br>
+                            • -10⁹ ≤ target ≤ 10⁹<br>
+                            • Only one valid answer exists.
+                        </div>
+                    </div>
+                    <div style="margin-top: 24px;">
+                        <div class="example-label">
+                            Progress
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%;"></div>
+                        </div>
+                        <div style="margin-top: 8px; font-size: 13px; color: #6b7280;">
+                            65 / 100 problems solved
+                        </div>
+                    </div>
+                </div>
+            </div><!-- Right Panel -->
+            <div class="right-panel">
+                <div class="editor-header">
+                    <div class="language-selector">
+                        <div class="lang-tab active">
+                            JavaScript
+                        </div>
+                        <div class="lang-tab">
+                            Java
+                        </div>
+                        <div class="lang-tab">
+                            C++
+                        </div>
+                        <div class="lang-tab">
+                            Python
+                        </div>
+                    </div>
+                    <div class="editor-actions"><button class="btn btn-run" id="run-btn">
+                            <svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3" />
+                            </svg> Run </button> <button class="btn btn-submit">
+                            <svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg> Submit </button>
+                    </div>
+                </div>
+                <div class="editor-container"><textarea class="code-editor" spellcheck="false">/**
+ * @param {number[]} nums
+ * @param {number} target
+ * @return {number[]}
+ */
+var twoSum = function(nums, target) {
+    const map = new Map();
+    
+    for (let i = 0; i &lt; nums.length; i++) {
+        const complement = target - nums[i];
+        
+        if (map.has(complement)) {
+            return [map.get(complement), i];
+        }
+        
+        map.set(nums[i], i);
+    }
+    
+    return [];
+};</textarea>
+                    <div class="output-section">
+                        <div class="output-header">
+                            <div class="output-tab active">
+                                Testcase
+                            </div>
+                            <div class="output-tab">
+                                Result
+                            </div>
+                        </div>
+                        <div class="output-content" id="output-content">
+                            <div class="test-case">
+                                <div class="test-case-header"><span class="test-case-title">Test Case 1</span> <span
+                                        class="test-status passed">✓ Passed</span>
+                                </div>
+                                <div class="test-detail">
+                                    Input: nums = [2,7,11,15], target = 9<br>
+                                    Output: [0,1]<br>
+                                    Expected: [0,1]<br>
+                                    Runtime: 52 ms
+                                </div>
+                            </div>
+                            <div class="test-case">
+                                <div class="test-case-header"><span class="test-case-title">Test Case 2</span> <span
+                                        class="test-status passed">✓ Passed</span>
+                                </div>
+                                <div class="test-detail">
+                                    Input: nums = [3,2,4], target = 6<br>
+                                    Output: [1,2]<br>
+                                    Expected: [1,2]<br>
+                                    Runtime: 48 ms
+                                </div>
+                            </div>
+                            <div class="test-case">
+                                <div class="test-case-header"><span class="test-case-title">Test Case 3</span> <span
+                                        class="test-status passed">✓ Passed</span>
+                                </div>
+                                <div class="test-detail">
+                                    Input: nums = [3,3], target = 6<br>
+                                    Output: [0,1]<br>
+                                    Expected: [0,1]<br>
+                                    Runtime: 50 ms
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const defaultConfig = {
+            platform_name: "CodeMaster",
+            problem_title: "Two Sum",
+            problem_description: "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\n\nYou can return the answer in any order."
+        };
+
+        async function onConfigChange(config) {
+            const platformName = config.platform_name || defaultConfig.platform_name;
+            const problemTitle = config.problem_title || defaultConfig.problem_title;
+            const problemDescription = config.problem_description || defaultConfig.problem_description;
+
+            document.getElementById('platform-name').textContent = platformName;
+            document.getElementById('problem-title').textContent = problemTitle;
+
+            const descriptionElement = document.getElementById('problem-description');
+            descriptionElement.innerHTML = problemDescription.replace(/\n/g, '<br><br>');
+        }
+
+        const element = {
+            defaultConfig,
+            onConfigChange,
+            mapToCapabilities: (config) => ({
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            }),
+            mapToEditPanelValues: (config) => new Map([
+                ["platform_name", config.platform_name || defaultConfig.platform_name],
+                ["problem_title", config.problem_title || defaultConfig.problem_title],
+                ["problem_description", config.problem_description || defaultConfig.problem_description]
+            ])
+        };
+
+        if (window.elementSdk) {
+            window.elementSdk.init(element);
+        }
+
+        // Theme toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark');
+        });
+
+        // Tab switching (left panel)
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // Language selector
+        const langTabs = document.querySelectorAll('.lang-tab');
+        langTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                langTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // Output tabs
+        const outputTabs = document.querySelectorAll('.output-tab');
+        outputTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                outputTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // Run button
+        document.getElementById('run-btn').addEventListener('click', () => {
+            const outputContent = document.getElementById('output-content');
+            outputContent.innerHTML = `
+        <div style="color: #22C55E; font-weight: 500; margin-bottom: 12px;">
+          ✓ All test cases passed!
+        </div>
+        <div style="color: #6b7280; font-size: 13px;">
+          3/3 test cases passed<br>
+          Runtime: 50 ms<br>
+          Memory: 42.1 MB
+        </div>
+      `;
+        });
+    </script>
+    <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'9a19f357c16ac0e2',t:'MTc2MzY2MjcxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
+</body>
+
+</html>
